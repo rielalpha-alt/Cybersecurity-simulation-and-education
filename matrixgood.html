@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>GoodMatrix v1.0 - Cyber Défense & Sensibilisation</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap');
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body {
+            height: 100dvh; background: #000; color: #00ff9d;
+            font-family: 'Courier Prime', monospace; overflow: hidden;
+        }
+        canvas#matrix { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 1; }
+        .container {
+            position: relative; z-index: 2; height: 100dvh; display: flex; flex-direction: column;
+            padding: 12px; gap: 12px;
+        }
+        header { text-align: center; }
+        h1 { font-size: 2.1rem; color: #00ff9d; text-shadow: 0 0 15px #00ff9d; }
+        .subtitle { color: #00cc77; font-size: 1rem; }
+        .dashboard { background: rgba(10,10,10,0.9); border: 2px solid #00ff9d; border-radius: 12px; padding: 12px; }
+        #radar { width: 100%; height: 210px; background: #000; border: 1px solid #00ff41; border-radius: 8px; }
+        .tools { flex: 1; background: rgba(10,10,10,0.9); border: 2px solid #00ff9d; border-radius: 12px; padding: 12px; overflow-y: auto; }
+        #log-console { font-size: 0.95rem; line-height: 1.45; color: #00ff9d; }
+        .toolbar { display: grid; grid-template-columns: repeat(auto-fit, minmax(135px, 1fr)); gap: 10px; }
+        button {
+            background: #111; color: #00ff9d; border: 2px solid #00ff9d; padding: 16px 10px;
+            font-family: 'Courier Prime', monospace; font-size: 1rem; border-radius: 8px;
+            min-height: 54px;
+        }
+        button:active { background: #00ff9d; color: #000; }
+        .warning { color: #ffaa00; font-size: 0.85rem; text-align: center; margin: 8px 0; }
+        .section { margin-bottom: 15px; }
+    </style>
+</head>
+<body>
+    <canvas id="matrix"></canvas>
+    <div class="container">
+        <header>
+            <h1>GOODMATRIX <span style="animation:blink 1.5s infinite;">v1.0</span></h1>
+            <p class="subtitle">Outil éducatif complet de Cyber Défense<br>Usage strictement légal et personnel</p>
+        </header>
+
+        <div class="dashboard">
+            <h2 style="text-align:center; color:#00ff41;">TABLEAU DE BORD DE VIGILANCE</h2>
+            <canvas id="radar" width="520" height="210"></canvas>
+        </div>
+
+        <div class="tools">
+            <h2>OUTILS DE SÉCURITÉ ÉDUCATIFS</h2>
+            <div id="log-console"></div>
+        </div>
+
+        <div class="toolbar">
+            <button onclick="simulateNetworkControl()">Contrôle Réseau</button>
+            <button onclick="simulatePhishingDetection()">Détecter Phishing</button>
+            <button onclick="simulateVirusDetection()">Détecter Virus / Malware</button>
+            <button onclick="simulatePortScan()">Ports Non Sécurisés</button>
+            <button onclick="simulateOSINT()">OSINT Éducatif</button>
+            <button onclick="generateReport()">Rapport Global</button>
+        </div>
+
+        <div class="warning">
+            ⚠️ Outil éducatif uniquement. Ne scannez que vos propres équipements avec autorisation.<br>
+            Respectez la Loi 2014-038 sur la protection des données à Madagascar.
+        </div>
+
+        <footer style="text-align:center; color:#666; font-size:0.8rem;">
+            Édité par : Alpha Riel | Usage légal & éducatif uniquement
+        </footer>
+    </div>
+
+    <script>
+        // Matrix Rain (identique aux versions précédentes)
+        const matrixCanvas = document.getElementById('matrix');
+        const mctx = matrixCanvas.getContext('2d');
+        function resizeMatrix() {
+            matrixCanvas.width = window.innerWidth;
+            matrixCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeMatrix);
+        resizeMatrix();
+
+        const chars = "01アイウエオカキクケコABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+        const fontSize = 13;
+        let drops = Array(Math.floor(matrixCanvas.width / fontSize)).fill(1);
+
+        function drawMatrix() {
+            mctx.fillStyle = 'rgba(0,0,0,0.06)';
+            mctx.fillRect(0, 0, matrixCanvas.width, matrixCanvas.height);
+            mctx.fillStyle = '#00ff41';
+            mctx.font = `${fontSize}px monospace`;
+            for (let i = 0; i < drops.length; i++) {
+                const text = chars[Math.floor(Math.random() * chars.length)];
+                mctx.fillText(text, i * fontSize, drops[i] * fontSize);
+                if (drops[i] * fontSize > matrixCanvas.height && Math.random() > 0.975) drops[i] = 0;
+                drops[i]++;
+            }
+        }
+        setInterval(drawMatrix, 40);
+
+        // Radar
+        const radarCanvas = document.getElementById('radar');
+        const rctx = radarCanvas.getContext('2d');
+        let angle = 0;
+        function drawRadar() {
+            rctx.clearRect(0, 0, radarCanvas.width, radarCanvas.height);
+            const cx = radarCanvas.width / 2, cy = radarCanvas.height / 2;
+            const radius = 95;
+            rctx.strokeStyle = '#00ff9d';
+            for (let r = 20; r <= radius; r += 25) {
+                rctx.beginPath(); rctx.arc(cx, cy, r, 0, Math.PI * 2); rctx.stroke();
+            }
+            rctx.save();
+            rctx.translate(cx, cy);
+            rctx.rotate(angle);
+            rctx.strokeStyle = '#00ff41'; rctx.lineWidth = 3;
+            rctx.beginPath(); rctx.moveTo(0, 0); rctx.lineTo(radius, 0); rctx.stroke();
+            rctx.restore();
+            angle += 0.07;
+            requestAnimationFrame(drawRadar);
+        }
+        drawRadar();
+
+        // Logs
+        const logConsole = document.getElementById('log-console');
+        function addLog(message, type = "INFO") {
+            const ts = new Date().toLocaleTimeString('fr-FR');
+            const color = type === "SUCCESS" ? "#00ff9d" : "#00cc77";
+            const entry = document.createElement('div');
+            entry.style.color = color;
+            entry.innerHTML = `[\( {ts}] <strong>[ \){type}]</strong> ${message}`;
+            logConsole.appendChild(entry);
+            logConsole.scrollTop = logConsole.scrollHeight;
+        }
+
+        // Nouvelles fonctionnalités légales
+        function simulateNetworkControl() {
+            addLog("Diagnostic de votre réseau personnel en cours (simulation éducative)...", "INFO");
+            setTimeout(() => addLog("Conseil : Changez le mot de passe WiFi par défaut et activez WPA3 si possible.", "SUCCESS"), 800);
+            setTimeout(() => addLog("Vérifiez les appareils connectés dans les paramètres de votre routeur.", "INFO"), 1500);
+        }
+
+        function simulatePhishingDetection() {
+            const url = prompt("Entrez une URL suspecte à analyser (simulation) :");
+            if (!url) return;
+            addLog(`Analyse de l'URL ${url} pour phishing...`, "INFO");
+            setTimeout(() => {
+                if (url.includes("login") || url.includes("secure")) {
+                    addLog("Signes de phishing possibles détectés (simulation). Vérifiez toujours l'URL réelle !", "WARNING");
+                } else {
+                    addLog("Aucun signe évident de phishing dans cette simulation.", "SUCCESS");
+                }
+                addLog("Outil recommandé : VirusTotal (virustotal.com) pour scanner les liens réels.", "INFO");
+            }, 1200);
+        }
+
+        function simulateVirusDetection() {
+            const link = prompt("Entrez un lien ou nom de fichier suspect (simulation éducative) :");
+            if (!link) return;
+            addLog(`Vérification malware pour ${link}...`, "INFO");
+            setTimeout(() => {
+                addLog("Simulation : Aucun virus détecté dans cet exemple. En réel, utilisez VirusTotal ou votre antivirus.", "SUCCESS");
+                window.open("https://www.virustotal.com", "_blank");
+            }, 1000);
+        }
+
+        function simulatePortScan() {
+            addLog("Simulation de vérification des ports sur VOTRE réseau local...", "INFO");
+            setTimeout(() => addLog("Ports courants ouverts : 80 (HTTP), 443 (HTTPS) - Normal pour un routeur.", "INFO"), 1000);
+            setTimeout(() => addLog("Conseil : Fermez les ports inutiles dans les paramètres de votre box/routeur. Utilisez ShieldsUP (grc.com) pour tester votre IP publique légalement.", "SUCCESS"), 2000);
+        }
+
+        function simulateOSINT() {
+            const choice = prompt("Que voulez-vous vérifier (éducatif) ?\n1. Email (breach)\n2. Username social\n3. Numéro téléphone (info publique)\nTapez 1, 2 ou 3");
+            if (choice === "1") {
+                const email = prompt("Entrez un email (simulation - ne tapez pas le vôtre si vous ne voulez pas) :");
+                addLog(`Vérification breaches pour ${email}...`, "INFO");
+                setTimeout(() => addLog("Utilisez Have I Been Pwned (haveibeenpwned.com) pour vérifier les fuites réelles.", "SUCCESS"), 800);
+                window.open("https://haveibeenpwned.com", "_blank");
+            } else if (choice === "2") {
+                const user = prompt("Entrez un username :");
+                addLog(`Recherche publique de ${user} sur réseaux sociaux (simulation)...`, "INFO");
+                setTimeout(() => addLog("Outil recommandé : Sherlock ou WhatsMyName (outils open-source pour username).", "INFO"), 1000);
+            } else if (choice === "3") {
+                addLog("Recherche OSINT sur numéro téléphone : Utilisez des annuaires publics légaux ou Truecaller (avec respect de la vie privée).", "INFO");
+                addLog("Rappel : Ne collectez jamais de données personnelles sans consentement.", "WARNING");
+            }
+        }
+
+        function generateReport() {
+            addLog("Génération du rapport éducatif global...", "SUCCESS");
+            setTimeout(() => {
+                alert(`RAPPORT GOODMATRIX v1.0 - Cyber Défense\n\nRecommandations principales :\n- Utilisez des mots de passe forts et uniques\n- Activez la 2FA partout\n- Vérifiez les URLs et liens avant de cliquer\n- Mettez à jour vos appareils et routeur\n- Soyez vigilant aux phishing et malware\n\nContinuez à vous former légalement !`);
+            }, 600);
+        }
+
+        // Démarrage
+        window.onload = () => {
+            addLog("GoodMatrix v1.0 chargé - Outil éducatif complet", "SUCCESS");
+            addLog("Tous les modules de sensibilisation sont actifs", "INFO");
+        };
+    </script>
+</body>
+</html>
